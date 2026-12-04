@@ -3,15 +3,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  products,
-  defaultFilters,
-  filterProducts,
-  noteGroups,
-  money,
-  type Filters,
-} from "@/data/catalog";
+import { defaultFilters, filterProducts, noteGroups, money, type Filters } from "@/data/catalog";
 import { ProductCard, pageHead, Ornament } from "@/components/boutique/shared";
+import { useCart } from "@/components/boutique/cart";
 export const Route = createFileRoute("/prodavnica")({
   validateSearch: z.object({ q: z.string().optional(), kategorija: z.string().optional() }),
   head: () =>
@@ -22,12 +16,13 @@ export const Route = createFileRoute("/prodavnica")({
   component: Store,
 });
 function Store() {
+  const { products } = useCart();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const [local, setLocal] = useState(defaultFilters);
   const [drawer, setDrawer] = useState(false);
   const filters = { ...local, search: search.q ?? "", category: search.kategorija ?? "Svi" };
-  const results = filterProducts(filters);
+  const results = filterProducts(filters, products);
   const change = (key: keyof Filters, value: Filters[keyof Filters]) => {
     if (key === "category" || key === "search") {
       navigate({
@@ -63,7 +58,7 @@ function Store() {
             />
             {c === "Svi" ? "Svi parfemi" : c}
             <span className="ml-auto text-muted-foreground text-[10px]">
-              {c === "Svi" ? 45 : 15}
+              {c === "Svi" ? products.length : products.filter((p) => p.category === c).length}
             </span>
           </label>
         ))}
@@ -191,7 +186,7 @@ function Store() {
                 Filteri
               </Button>
               <p className="text-xs text-muted-foreground" role="status">
-                Prikazano {results.length} od 45 parfema
+                Prikazano {results.length} od {products.length} parfema
               </p>
             </div>
             <select
@@ -204,7 +199,6 @@ function Store() {
               <option value="price-asc">Cena: rastuće</option>
               <option value="price-desc">Cena: opadajuće</option>
               <option value="name">Naziv: A–Z</option>
-              <option value="rating">Najbolje ocenjeni</option>
               <option value="newest">Najnoviji u kolekciji</option>
             </select>
           </div>

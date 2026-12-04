@@ -10,7 +10,7 @@ import {
   Ornament,
 } from "@/components/boutique/shared";
 import { Benefits } from "@/components/boutique/shell";
-import { products } from "@/data/catalog";
+import { useCart } from "@/components/boutique/cart";
 export const Route = createFileRoute("/")({
   head: () =>
     pageHead(
@@ -20,6 +20,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 function Index() {
+  const { products } = useCart();
   return (
     <div className="fade-in">
       <section className="hero">

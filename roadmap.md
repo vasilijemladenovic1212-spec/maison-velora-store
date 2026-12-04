@@ -7,7 +7,8 @@
 - [x] Form validation, mobile checks and end-to-end verification.
 
 # Stvarne porudžbine pouzećem
-- [ ] Povezati Shopify katalog i stvarnu korpu.
-- [ ] Plaćanje pouzećem i podaci kupca pri završetku porudžbine.
-- [ ] Obaveštenja o porudžbinama na vlasnikov mejl.
-- [ ] Proveriti poručivanje i jasno navesti eventualna podešavanja koja čekaju vlasnika.
+- [x] Povezati svih 45 Shopify proizvoda i stvarnu sinhronizovanu korpu.
+- [x] Proveriti srpski obrazac za podatke kupca i prelazak na Shopify poručivanje.
+- [ ] Aktivirati pouzeće — vlasnik mora uključiti ručni način plaćanja u Shopify Settings → Payments; dostupni alati ne menjaju ovo podešavanje.
+- [ ] Podesiti obaveštenja na vlasnikov mejl — vlasnik mora dodati primaoca u Shopify Settings → Notifications → Staff notifications.
+- [ ] Potvrditi probnu porudžbinu i prijem mejla — čeka aktiviranje pouzeća i obaveštenja; Shopify sada prikazuje da plaćanje nije dostupno.

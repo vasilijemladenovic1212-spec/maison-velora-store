@@ -1,13 +1,15 @@
 import { useState } from "react";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Minus, Plus, ShoppingBag, ArrowLeft, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { products, money, sizePrice } from "@/data/catalog";
+import { money } from "@/data/catalog";
 import { useCart } from "@/components/boutique/cart";
-import { productImage } from "@/components/boutique/media";
+import { liveProductsQuery, variantForSize, type LiveProduct } from "@/lib/shopify/storefront";
 import { ProductCard, SectionHeading, pageHead, Rating } from "@/components/boutique/shared";
 export const Route = createFileRoute("/parfem/$id")({
-  loader: ({ params }) => {
+  loader: async ({ params, context }) => {
+    const products = await context.queryClient.ensureQueryData(liveProductsQuery);
     const p = products.find((p) => p.id === params.id);
     if (!p) throw notFound();
     return p;
@@ -18,15 +20,31 @@ export const Route = createFileRoute("/parfem/$id")({
       loaderData?.description ?? "Istražite mirise Maison Velora.",
     ),
   component: ProductPage,
+  errorComponent: ({ error }) => (
+    <div className="site-width py-20" role="alert">
+      {error instanceof Error ? error.message : 'Parfem trenutno nije dostupan.'}
+    </div>
+  ),
+  notFoundComponent: () => (
+    <div className="site-width py-20">
+      <h1 className="text-4xl">Parfem nije pronađen</h1>
+      <Link to="/prodavnica">Nazad na kolekciju</Link>
+    </div>
+  ),
 });
 function ProductPage() {
-  const product = Route.useLoaderData();
+  const { id } = Route.useParams();
+  const { data: products } = useSuspenseQuery(liveProductsQuery);
+  const product = products.find((p) => p.id === id);
+  if (!product) return <div className="site-width py-20">Parfem nije pronađen.</div>;
   return <ProductDetails key={product.id} product={product} />;
 }
-function ProductDetails({ product: p }: { product: (typeof products)[number] }) {
+function ProductDetails({ product: p }: { product: LiveProduct }) {
   const [size, setSize] = useState(100);
   const [quantity, setQuantity] = useState(1);
   const cart = useCart();
+  const selectedVariant = variantForSize(p, size);
+  const products = cart.products;
   return (
     <div className="site-width py-10 md:py-14 fade-in">
       <Button asChild variant="link" className="px-0 mb-6 text-xs">
@@ -37,22 +55,17 @@ function ProductDetails({ product: p }: { product: (typeof products)[number] }) 
       </Button>
       <div className="grid md:grid-cols-2 gap-10 lg:gap-20 items-start">
         <div className="product-photo !aspect-square">
-          <img
-            className="!h-[80%] !w-[80%]"
-            src={productImage(p.id)}
-            alt={`${p.brand} ${p.name}`}
-          />
+          <img className="!h-[80%] !w-[80%]" src={p.image} alt={`${p.brand} ${p.name}`} />
         </div>
         <div className="py-3">
           <p className="eyebrow text-muted-foreground">{p.brand}</p>
           <h1 className="page-title mt-3">{p.name}</h1>
           <div className="flex items-center gap-3 my-5">
-            <Rating value={p.rating} />
-            <span className="text-[10px] text-muted-foreground">
-              Urednička ocena · bez korisničkih recenzija
-            </span>
+            <Rating />
           </div>
-          <p className="text-2xl font-medium mb-6">{money(sizePrice(p, size))}</p>
+          <p className="text-2xl font-medium mb-6">
+            {selectedVariant ? money(Number(selectedVariant.price.amount)) : "Nije dostupno"}
+          </p>
           <p className="text-xs leading-7 text-muted-foreground">{p.description}</p>
           <div className="border-t border-b border-border py-4 my-6 flex gap-6 text-[11px]">
             <span>{p.category}</span>
@@ -67,6 +80,7 @@ function ProductDetails({ product: p }: { product: (typeof products)[number] }) 
                 className="h-11 px-6"
                 onClick={() => setSize(s)}
                 aria-pressed={s === size}
+                disabled={!variantForSize(p, s)?.availableForSale}
               >
                 {s} ml
               </Button>
@@ -98,6 +112,7 @@ function ProductDetails({ product: p }: { product: (typeof products)[number] }) 
               className="flex-1 h-12"
               variant="luxury"
               onClick={() => cart.add(p.id, size, quantity)}
+              disabled={cart.busy || !selectedVariant?.availableForSale}
             >
               <ShoppingBag />
               Dodaj u korpu

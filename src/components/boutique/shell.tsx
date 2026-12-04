@@ -19,8 +19,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "./cart";
-import { products, money, sizePrice } from "@/data/catalog";
-import { productImage } from "./media";
+import { money } from "@/data/catalog";
 export function Brand() {
   return (
     <div className="text-center">
@@ -224,6 +223,16 @@ export function CartDrawer() {
             <X />
           </Button>
         </div>
+        {cart.error && (
+          <p role="alert" className="text-xs text-destructive py-3">
+            {cart.error}
+          </p>
+        )}
+        {cart.busy && (
+          <p role="status" className="text-xs text-muted-foreground py-3">
+            Ažuriranje korpe…
+          </p>
+        )}
         {cart.items.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center gap-5">
             <ShoppingBag className="size-12 text-gold" />
@@ -239,32 +248,32 @@ export function CartDrawer() {
           <>
             <div className="flex-1 overflow-y-auto py-5">
               {cart.items.map((item) => {
-                const p = products.find((p) => p.id === item.productId);
-                if (!p) return null;
                 return (
                   <div
                     key={`${item.productId}-${item.size}`}
                     className="flex gap-4 border-b border-border py-5"
                   >
                     <img
-                      src={productImage(p.id)}
-                      alt={p.name}
+                      src={item.image}
+                      alt={item.name}
                       className="w-20 h-24 object-contain bg-card"
                     />
                     <div className="flex-1 min-w-0">
-                      <span className="product-brand">{p.brand}</span>
-                      <h3 className="text-2xl">{p.name}</h3>
+                      <span className="product-brand">{item.brand}</span>
+                      <h3 className="text-2xl">{item.name}</h3>
                       <p className="text-xs text-muted-foreground">
-                        {item.size} ml · {money(sizePrice(p, item.size))}
+                        {item.size} ml · {money(item.unitPrice)}
                       </p>
                       <div className="flex items-center justify-between mt-3">
                         <div className="flex items-center border border-border">
                           <Button
                             variant="ghost"
                             size="icon"
-                            aria-label={`Smanji količinu: ${p.name}`}
-                            onClick={() => cart.update(p.id, item.size, item.quantity - 1)}
-                            disabled={item.quantity === 1}
+                            aria-label={`Smanji količinu: ${item.name}`}
+                            onClick={() =>
+                              cart.update(item.productId, item.size, item.quantity - 1)
+                            }
+                            disabled={item.quantity === 1 || cart.busy}
                           >
                             <Minus />
                           </Button>
@@ -272,8 +281,11 @@ export function CartDrawer() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            aria-label={`Povećaj količinu: ${p.name}`}
-                            onClick={() => cart.update(p.id, item.size, item.quantity + 1)}
+                            aria-label={`Povećaj količinu: ${item.name}`}
+                            onClick={() =>
+                              cart.update(item.productId, item.size, item.quantity + 1)
+                            }
+                            disabled={cart.busy}
                           >
                             <Plus />
                           </Button>
@@ -281,8 +293,9 @@ export function CartDrawer() {
                         <Button
                           variant="ghost"
                           size="icon"
-                          aria-label={`Ukloni: ${p.name}`}
-                          onClick={() => cart.remove(p.id, item.size)}
+                          aria-label={`Ukloni: ${item.name}`}
+                          onClick={() => cart.remove(item.productId, item.size)}
+                          disabled={cart.busy}
                         >
                           <Trash2 />
                         </Button>
@@ -298,7 +311,7 @@ export function CartDrawer() {
                 <strong>{money(cart.total)}</strong>
               </div>
               <p className="text-[10px] text-muted-foreground mb-6">
-                Dostava nije obračunata. Plaćanje je probni pregled.
+                Dostava se obračunava pri završetku porudžbine.
               </p>
               <Button
                 asChild

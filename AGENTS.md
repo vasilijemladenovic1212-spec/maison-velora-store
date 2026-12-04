@@ -31,6 +31,8 @@ use the editor.
 
 ## Boutique architecture
 - Keep the typed catalog and pure filter/pricing functions in `src/data`; shared UI and cart state live in `src/components/boutique` so all pages use identical product and total rules.
-- Use a hydration-safe localStorage cart for this explicitly requested storefront preview; checkout and forms must clearly disclose that no orders, payments, or messages are sent until services are connected.
+- Use Shopify Storefront API 2026-10 as the source for live titles, descriptions, prices, images and variants; keep supplied catalog data only for fragrance metadata and stable local route IDs.
+- Keep a hydration-safe persisted Zustand cart synchronized with Shopify; checkout opens only its API-returned URL in a new tab, and desired payment attributes never substitute for Shopify payment activation.
+- Shopify owns order storage, customer delivery details, manual payments and owner notifications; never claim these admin settings or email delivery are enabled without verifying them. Contact and newsletter remain disclosed previews until separately connected.
 - Store all app media as CDN pointer JSON files and prefer a verified product pointer when present to keep photographic corrections centralized.
 - Each content route owns its Serbian page metadata, while the root provides shared navigation, footer and cart context.

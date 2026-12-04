@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Star, Plus } from "lucide-react";
+import { ArrowRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { type Product, money } from "@/data/catalog";
-import { productImage } from "./media";
+import { money } from "@/data/catalog";
+import { type LiveProduct, variantForSize } from "@/lib/shopify/storefront";
 import { useCart } from "./cart";
 export const pageHead = (title: string, description: string) => ({
   meta: [
@@ -39,30 +39,26 @@ export function SectionHeading({
     </div>
   );
 }
-export function Rating({ value }: { value: number }) {
-  return (
-    <span className="inline-flex shrink-0 items-center gap-1 text-[10px] text-muted-foreground" title="Urednička ocena">
-      <Star className="size-3 fill-gold text-gold" />
-      {value.toFixed(1).replace(".", ",")} <span className="text-muted-foreground">/ 5</span>
-    </span>
-  );
+export function Rating() {
+  return <span className="text-[10px] text-muted-foreground">Još nema recenzija</span>;
 }
-export function ProductCard({ product, details = false }: { product: Product; details?: boolean }) {
-  const { add } = useCart();
+export function ProductCard({
+  product,
+  details = false,
+}: {
+  product: LiveProduct;
+  details?: boolean;
+}) {
+  const { add, busy } = useCart();
   return (
     <article className="product-card min-w-0">
       <Link to="/parfem/$id" params={{ id: product.id }} className="product-photo">
-        <img
-          src={productImage(product.id)}
-          alt={`${product.brand} ${product.name}`}
-          loading="lazy"
-        />
+        <img src={product.image} alt={`${product.brand} ${product.name}`} loading="lazy" />
         <span className="product-badge">{product.category}</span>
       </Link>
       <div className="pt-5">
         <div className="flex justify-between gap-2">
           <span className="product-brand">{product.brand}</span>
-          <Rating value={product.rating} />
         </div>
         <Link to="/parfem/$id" params={{ id: product.id }}>
           <h3>{product.name}</h3>
@@ -82,6 +78,7 @@ export function ProductCard({ product, details = false }: { product: Product; de
             size="icon"
             aria-label={`Dodaj u korpu: ${product.name}`}
             title="Dodaj u korpu"
+            disabled={busy || !variantForSize(product, 100)?.availableForSale}
             onClick={() => add(product.id)}
           >
             <Plus className="size-4" />

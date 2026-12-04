@@ -34,8 +34,11 @@ export const defaultFilters: Filters = {
   family: "Sve",
   sort: "featured",
 };
-export function filterProducts(filters: Filters) {
-  const result = products.filter((p) => {
+export function filterProducts<T extends Product>(
+  filters: Filters,
+  catalog: T[] = products as T[],
+) {
+  const result = catalog.filter((p) => {
     const text = `${p.name} ${p.brand}`.toLocaleLowerCase("sr-Latn");
     const notes = p.notes.join(" ").toLocaleLowerCase("sr-Latn");
     return (
