@@ -5,3 +5,9 @@
 - [x] Exact 45-product catalog, combined filters and sorting.
 - [x] Persistent cart and polished checkout placeholder.
 - [x] Form validation, mobile checks and end-to-end verification.
+
+# Stvarne porudžbine pouzećem
+- [ ] Povezati Shopify katalog i stvarnu korpu.
+- [ ] Plaćanje pouzećem i podaci kupca pri završetku porudžbine.
+- [ ] Obaveštenja o porudžbinama na vlasnikov mejl.
+- [ ] Proveriti poručivanje i jasno navesti eventualna podešavanja koja čekaju vlasnika.
