@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Boutique architecture
+- Keep the typed catalog and pure filter/pricing functions in `src/data`; shared UI and cart state live in `src/components/boutique` so all pages use identical product and total rules.
+- Use a hydration-safe localStorage cart for this explicitly requested storefront preview; checkout and forms must clearly disclose that no orders, payments, or messages are sent until services are connected.
+- Store all app media as CDN pointer JSON files and prefer a verified product pointer when present to keep photographic corrections centralized.
+- Each content route owns its Serbian page metadata, while the root provides shared navigation, footer and cart context.
